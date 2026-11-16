@@ -1,0 +1,237 @@
+basePath: /
+definitions:
+  domain.Car:
+    properties:
+      brand:
+        type: string
+      color:
+        type: string
+      id:
+        type: integer
+      model:
+        type: string
+      modelYear:
+        type: integer
+      owner:
+        $ref: '#/definitions/domain.Owner'
+      ownerId:
+        type: integer
+      price:
+        type: integer
+      registrationNumber:
+        type: string
+    type: object
+  domain.Owner:
+    properties:
+      cars:
+        items:
+          $ref: '#/definitions/domain.Car'
+        type: array
+      firstname:
+        type: string
+      id:
+        type: integer
+      lastname:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: My car stock
+  title: Car REST API LABKA 3
+  version: "1.0"
+paths:
+  /api/cars:
+    get:
+      description: Get a list of all cars
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Car'
+            type: array
+        "500":
+          description: failed to fetch cars
+          schema:
+            type: string
+      summary: Get all cars
+      tags:
+      - cars
+    post:
+      consumes:
+      - application/json
+      description: Create a new car
+      parameters:
+      - description: Car
+        in: body
+        name: car
+        required: true
+        schema:
+          $ref: '#/definitions/domain.Car'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Car'
+        "400":
+          description: invalid json
+          schema:
+            type: string
+        "500":
+          description: failed to save car
+          schema:
+            type: string
+      summary: Create a new car
+      tags:
+      - cars
+  /api/cars/{id}:
+    delete:
+      description: Delete a car by its ID
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: invalid id
+          schema:
+            type: string
+        "404":
+          description: car not found
+          schema:
+            type: string
+        "500":
+          description: failed to delete car
+          schema:
+            type: string
+      summary: Delete a car
+      tags:
+      - cars
+    get:
+      description: Get a car by its ID
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Car'
+        "400":
+          description: invalid id
+          schema:
+            type: string
+        "404":
+          description: car not found
+          schema:
+            type: string
+        "500":
+          description: internal error
+          schema:
+            type: string
+      summary: Get car by ID
+      tags:
+      - cars
+    patch:
+      consumes:
+      - application/json
+      description: Update an existing car
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Car
+        in: body
+        name: car
+        required: true
+        schema:
+          $ref: '#/definitions/domain.Car'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Car'
+        "400":
+          description: invalid id
+          schema:
+            type: string
+        "404":
+          description: car not found
+          schema:
+            type: string
+        "500":
+          description: internal error
+          schema:
+            type: string
+      summary: Update a car
+      tags:
+      - cars
+  /api/cars/search/findByBrand:
+    get:
+      description: Find cars by brand
+      parameters:
+      - description: Car brand
+        in: query
+        name: brand
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Car'
+            type: array
+        "500":
+          description: internal error
+          schema:
+            type: string
+      summary: Find cars by brand
+      tags:
+      - cars
+  /api/cars/search/findByColor:
+    get:
+      description: Find cars by color
+      parameters:
+      - description: Car color
+        in: query
+        name: color
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Car'
+            type: array
+        "500":
+          description: internal error
+          schema:
+            type: string
+      summary: Find cars by color
+      tags:
+      - cars
+swagger: "2.0"
