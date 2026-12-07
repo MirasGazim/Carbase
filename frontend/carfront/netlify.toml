@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "/api/*"
+  to = "http://Cardatabase-backend-env.eba-nz22wmbw.us-east-1.elasticbeanstalk.com/:splat"
+  status = 200
+  force = true
