@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"cardatabase/internal/domain"
 	"cardatabase/internal/handler"
@@ -85,7 +86,12 @@ func newRouter(db *gorm.DB) http.Handler {
 	mux.HandleFunc("GET /api/cars/search/findByBrand", carHandler.FindByBrand)
 	mux.HandleFunc("GET /api/cars/search/findByColor", carHandler.FindByColor)
 
-	return middleware.CORS("http://localhost:5173", "http://localhost:4173")(
+	origins := []string{"http://localhost:5173", "http://localhost:4173"}
+	if env := os.Getenv("CORS_ORIGINS"); env != "" {
+		origins = strings.Split(env, ",")
+	}
+
+	return middleware.CORS(origins...)(
 		middleware.AuthenticationFilter([]byte(jwtSecret))(mux),
 	)
 	// return middleware.CORS("http://localhost:5173")(mux)
@@ -108,6 +114,11 @@ func main() {
 		log.Fatalf("seed users: %v", err)
 	}
 
-	log.Println("listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", newRouter(db)))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	log.Println("listening on :" + port)
+	log.Fatal(http.ListenAndServe(":"+port, newRouter(db)))
 }

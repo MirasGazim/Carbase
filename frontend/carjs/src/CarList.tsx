@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import type { Car } from './types';
 import AddCarForm from './AddCarForm';
 import CarTable from './CarTable';
-import useTitle from './useTitle'; // Подключаем кастомный хук из лабы
+import useTitle from './useTitle';
 
 const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFkbWluIiwicm9sZSI6IkFETUlOIiwic3ViIjoiN2M4NWRiY2UtNTNhOC00OGZiLThmOTUtYzVjMWRkYjJjOWVkIiwiZXhwIjoxNzk0MjkxNDM3fQ.i7s3DJ73Ommm4W2qQbnK6k_uOo7xHEla5jQDbIpoOls";
 

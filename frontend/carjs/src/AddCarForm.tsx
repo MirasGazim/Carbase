@@ -15,17 +15,13 @@ export default function AddCarForm({ onAddCar }: AddCarFormProps) {
     modelYear: '',
     price: '',
   });
-
-  // 6. useRef для фокуса на первом инпуте после отправки
   const brandInputRef = useRef<HTMLInputElement>(null);
 
-  // 3. Явный тип React.ChangeEvent для инпута
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
-  // 3. Явный тип React.FormEvent для сабмита
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -38,7 +34,6 @@ export default function AddCarForm({ onAddCar }: AddCarFormProps) {
       price: Number(formData.price) || 0,
     });
 
-    // Очищаем форму
     setFormData({
       brand: '',
       model: '',
@@ -47,8 +42,6 @@ export default function AddCarForm({ onAddCar }: AddCarFormProps) {
       modelYear: '',
       price: '',
     });
-
-    // Возвращаем фокус на первое поле через ref
     brandInputRef.current?.focus();
   };
 

@@ -1,7 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-
-// 1. Описываем тип репозитория
 type Repository = {
   id: number;
   full_name: string;
@@ -9,7 +7,6 @@ type Repository = {
 };
 
 export default function Repositories() {
-  // 2. Функция запроса с типизированным ответом от Axios
   const getRepositories = async (): Promise<Repository[]> => {
     const response = await axios.get<{ items: Repository[] }>(
       "https://api.github.com/search/repositories?q=react"
@@ -17,14 +14,11 @@ export default function Repositories() {
     return response.data.items;
   };
 
-  // 3. Вызываем useQuery (синтаксис TanStack Query v4/v5)
   const { isLoading, isError, data } = useQuery({
     queryKey: ['repositories'],
     queryFn: getRepositories,
-    staleTime: 60 * 1000, // Свежесть данных 1 минута[cite: 31]
+    staleTime: 60 * 1000,
   });
-
-  // 4. Условный рендеринг состояний
   if (isLoading) {
     return <p>Loading...</p>;
   }

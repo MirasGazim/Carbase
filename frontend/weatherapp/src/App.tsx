@@ -32,7 +32,7 @@ function App() {
           throw new Error('Город не найден или ошибка сети');
         }
         return response.json();
-      })
+      })  
       .then((result: WeatherResponse) => {
         setWeather({
           temp: result.main.temp,
