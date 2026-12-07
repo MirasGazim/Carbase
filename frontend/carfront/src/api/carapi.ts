@@ -1,11 +1,18 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { CarResponse, Car, CarEntry } from '../types';
 
-const getAxiosConfig = (): AxiosRequestConfig => {
+const getAuthHeader = (): Record<string, string> => {
   const token = sessionStorage.getItem('jwt');
+  if (!token) return {};
+
+  const formattedToken = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+  return { Authorization: formattedToken };
+};
+
+const getAxiosConfig = (): AxiosRequestConfig => {
   return {
     headers: {
-      Authorization: token,
+      ...getAuthHeader(),
       'Content-Type': 'application/json',
     },
   };

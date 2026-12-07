@@ -24,8 +24,6 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-const jwtSecret = "grkjk#4#%35FSFJlja#4353KSFjH"
-
 func openDB() (*gorm.DB, error) {
 	dsn := os.Getenv("DB_DSN")
 	if dsn == "" {
@@ -62,12 +60,24 @@ func seedUsers(repo *repository.UserRepository) error {
 	return nil
 }
 
+func getJWTSecret() ([]byte, error) {
+	secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		return nil, errors.New("JWT_SECRET is empty")
+	}
+	return []byte(secret), nil
+}
+
 func newRouter(db *gorm.DB) http.Handler {
 	carRepo := repository.NewCarRepository(db)
 	ownerRepo := repository.NewOwnerRepository(db)
 	userRepo := repository.NewUserRepository(db)
 
-	userService := service.NewauthService(userRepo, []byte(jwtSecret))
+	jwtSecret, err := getJWTSecret()
+	if err != nil {
+		log.Fatalf("failed to get JWT secret: %v", err)
+	}
+	userService := service.NewauthService(userRepo, jwtSecret)
 
 	authHandler := handler.NewAuthHandler(userService)
 	carHandler := handler.NewCarHandler(carRepo)
