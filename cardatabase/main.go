@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net/http"
@@ -40,7 +41,7 @@ func seedUsers(repo *repository.UserRepository) error {
 		{"admin", "admin", "ADMIN"},
 	}
 	for _, u := range users {
-		_, err := repo.FindByUsername(u.username)
+		_, err := repo.FindByUsername(context.Background(), u.username)
 		if err == nil {
 			continue
 		}
@@ -51,7 +52,7 @@ func seedUsers(repo *repository.UserRepository) error {
 		if err != nil {
 			return err
 		}
-		if err := repo.Create(&domain.User{
+		if err := repo.Create(context.Background(), &domain.User{
 			ID: uuid.New(), Username: u.username, Password: string(hash), Role: u.role,
 		}); err != nil {
 			return err
@@ -73,8 +74,9 @@ func newRouter(db *gorm.DB) http.Handler {
 
 	mux := http.NewServeMux()
 	mux.Handle("/swagger/", httpSwagger.WrapHandler)
+	mux.HandleFunc("POST /register", authHandler.SignUp)
 	mux.HandleFunc("POST /login", authHandler.Login)
-	mux.HandleFunc("GET /api/owners", ownerHandler.GetOwners)	
+	mux.HandleFunc("GET /api/owners", ownerHandler.GetOwners)
 	mux.HandleFunc("GET /api/cars", carHandler.GetCars)
 	mux.HandleFunc("POST /api/cars", carHandler.CreateCar)
 	mux.HandleFunc("GET /api/cars/{id}", carHandler.GetCar)
@@ -83,9 +85,10 @@ func newRouter(db *gorm.DB) http.Handler {
 	mux.HandleFunc("GET /api/cars/search/findByBrand", carHandler.FindByBrand)
 	mux.HandleFunc("GET /api/cars/search/findByColor", carHandler.FindByColor)
 
-	return middleware.CORS("http://localhost:5173")(
+	return middleware.CORS("http://localhost:5173", "http://localhost:4173")(
 		middleware.AuthenticationFilter([]byte(jwtSecret))(mux),
 	)
+	// return middleware.CORS("http://localhost:5173")(mux)
 }
 
 // @title Car REST API LABKA 3

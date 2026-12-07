@@ -24,7 +24,7 @@ func unauthorized(w http.ResponseWriter, msg string) {
 func AuthenticationFilter(secret []byte) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if (r.Method == http.MethodPost && r.URL.Path == "/login") ||
+			if (r.Method == http.MethodPost && (r.URL.Path == "/login" || r.URL.Path == "/register")) ||
 				r.Method == http.MethodOptions ||
 				strings.HasPrefix(r.URL.Path, "/swagger/") {
 				next.ServeHTTP(w, r)
